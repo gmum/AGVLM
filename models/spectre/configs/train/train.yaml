@@ -1,0 +1,9 @@
+extends: train/base.yaml
+
+model:
+  learnable_b: false
+  init_b: 0.0
+
+training:
+  learning_rate: 1.0e-4
+  min_lr: 1.0e-6

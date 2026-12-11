@@ -1,0 +1,13 @@
+data:
+  cache_dir: "{preprocessed}"
+  augment: false
+  flip_prob: 0.0
+
+model:
+  variant: clip_vit_base_slice_scan_dualdinotxt2744
+
+training:
+  learning_rate: 1.0e-5
+  min_lr: 0.0
+  weight_decay: 0.01
+  betas: [0.9, 0.98]

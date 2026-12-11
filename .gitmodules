@@ -1,0 +1,15 @@
+[submodule "merlin"]
+	path = models/merlin/submodules/Merlin
+	url = https://github.com/StanfordMIMI/Merlin.git
+[submodule "fvlm"]
+	path = models/fvlm/submodules/fvlm
+	url = https://github.com/alibaba-damo-academy/fvlm.git
+[submodule "hlip"]
+	path = models/hlip/submodules/hlip
+	url = https://github.com/zch0414/hlip.git
+[submodule "spectre"]
+	path = models/spectre/submodules/SPECTRE
+	url = https://github.com/cclaess/SPECTRE.git
+[submodule "ct-clip"]
+	path = models/ct-clip/submodules/CT-CLIP
+	url = https://github.com/ibrahimethemhamamci/CT-CLIP.git

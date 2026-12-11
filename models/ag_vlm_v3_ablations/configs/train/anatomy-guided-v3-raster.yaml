@@ -1,0 +1,9 @@
+extends: "{repo_root}/models/ag_vlm_v3/configs/train/anatomy-guided-v3.yaml"
+
+model:
+  drop_background: false
+  scan_order: raster
+
+training:
+  batch_size: 5
+  accumulate_grad_batches: 2

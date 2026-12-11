@@ -1,0 +1,80 @@
+data:
+  cache_dir: "{preprocessed}"
+  flip_prob: 0.5
+
+model:
+  arch: anatomy-guided-v3
+  organ_map: fullbody
+  img_size: [320, 256, 320]
+  patch_size: [8, 8, 8]
+  mixer: mamba2
+  raster_order: idiomatic
+  scan_order: anatomical
+
+  encoder_depth: 18
+  encoder_embed_dim: 512
+  encoder_d_state: 128
+  encoder_d_conv: 4
+  encoder_expand: 2
+  mamba2_headdim: 64
+  encoder_dropout: 0.1
+  embed_dim: 512
+  text_embed_dim: 768
+  max_txt_len: 512
+
+  text_encoder_name: microsoft/BiomedVLP-CXR-BERT-specialized
+  learnable_logit_scale: false
+  train_text_projection: true
+
+  stem:
+    channels: 128
+    blocks: 4
+    head_hidden: 128
+    use_token_head: true
+    token_weight: 1.0
+
+  seg_decoder:
+    mode: token_level
+    extent: batch
+    decoder_channels: [256, 128, 64]
+    dice_weight: 1.0
+    dice_smooth: 1.0
+    ignore_empty: true
+    dice_chunk_size: 2
+    gradient_checkpointing: true
+    plot_samples: 2
+
+  partition:
+    source: ground_truth
+    air_hu: -900.0
+    small_organs:
+      - Adrenal gland
+      - Gall bladder
+      - Pancreas
+      - Prostate
+    mask_threshold: 0.5
+    predicted_after_epoch: 25
+    max_predicted_tokens_per_study: 40000
+
+  text_tower_trainable_layers: 0
+  text_tower_train_layer_norms: true
+  text_tower_lr: 1.0e-6
+  organ_order_file: configs/fullbody_organ_order.json
+  drop_empty_report: true
+
+training:
+  max_epochs: 40
+  batch_size: 10
+  num_workers: 12
+  gpus: 4
+  accumulate_grad_batches: 1
+  seed: 0
+  learning_rate: 1.0e-4
+  min_lr: 1.0e-6
+  warmup_steps: 1000
+  weight_decay: 0.05
+  betas: [0.9, 0.999]
+  clip_grad_norm: 1.0
+  log_every_n_steps: 50
+  precision: bf16-mixed
+  gradient_checkpointing: true

@@ -1,0 +1,5 @@
+extends: "{repo_root}/models/ag_vlm_v3/configs/train/anatomy-guided-v3.yaml"
+
+model:
+  partition:
+    small_organs: []

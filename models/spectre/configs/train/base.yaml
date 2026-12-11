@@ -1,0 +1,34 @@
+data:
+  cache_dir: "{preprocessed}"
+
+model:
+  architecture: vit_large_patch16_128
+  pretrained_weights: "{assets}/SPECTRE/spectre_backbone_vit_large_patch16_128_no_vla.pt"
+  backbone_layer_scale_init_value: 0.1
+  combiner_layer_scale_init_value: 1.0
+  use_feature_comb: true
+  feature_comb_embed_dim: 1080
+  feature_comb_num_layers: 4
+  feature_comb_num_heads: 12
+  text_tokenizer: Qwen/Qwen3-Embedding-0.6B
+  text_encoder_weights: "{assets}/Qwen3-Embedding-0.6B/model.safetensors"
+  use_lora: true
+  lora_r: 16
+  lora_alpha: 64
+  lora_dropout: 0.05
+  projection_dim: 512
+  max_txt_len: 1024
+  learnable_t: true
+  learnable_b: true
+  init_t: 2.3026
+  init_b: -10.0
+  normalize: true
+  drop_prob: 0.3
+
+training:
+  learning_rate: 1.0e-5
+  min_lr: 0.0
+  weight_decay: 0.01
+  betas: [0.9, 0.95]
+  llrd_factor: 1.0
+  freeze_backbone_epochs: 0

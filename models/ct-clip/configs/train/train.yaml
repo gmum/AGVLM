@@ -1,0 +1,23 @@
+data:
+  cache_dir: "{preprocessed}"
+  augment: false
+  flip_prob: 0.0
+
+model:
+  text_encoder_name: microsoft/BiomedVLP-CXR-BERT-specialized
+  max_txt_len: 512
+  text_dim: 768
+  latent_dim: 512
+  visual_dim: 512
+  spatial_depth: 4
+  temporal_depth: 4
+  dim_head: 32
+  heads: 8
+  codebook_size: 8192
+  temperature_init: 1.0
+
+training:
+  learning_rate: 1.25e-6
+  min_lr: 0.0
+  weight_decay: 0.0
+  betas: [0.9, 0.99]

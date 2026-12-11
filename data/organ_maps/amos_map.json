@@ -1,0 +1,17 @@
+[
+  {"ts_id": 1, "ts_name": "spleen", "coarse_id": 1, "coarse_name": "Spleen"},
+  {"ts_id": 2, "ts_name": "right kidney", "coarse_id": 2, "coarse_name": "Right kidney"},
+  {"ts_id": 3, "ts_name": "left kidney", "coarse_id": 3, "coarse_name": "Left kidney"},
+  {"ts_id": 4, "ts_name": "gallbladder", "coarse_id": 4, "coarse_name": "Gall bladder"},
+  {"ts_id": 5, "ts_name": "esophagus", "coarse_id": 5, "coarse_name": "Esophagus"},
+  {"ts_id": 6, "ts_name": "liver", "coarse_id": 6, "coarse_name": "Liver"},
+  {"ts_id": 7, "ts_name": "stomach", "coarse_id": 7, "coarse_name": "Stomach"},
+  {"ts_id": 8, "ts_name": "aorta", "coarse_id": 8, "coarse_name": "Aorta"},
+  {"ts_id": 9, "ts_name": "inferior vena cava", "coarse_id": 9, "coarse_name": "Inferior vena cava"},
+  {"ts_id": 10, "ts_name": "pancreas", "coarse_id": 10, "coarse_name": "Pancreas"},
+  {"ts_id": 11, "ts_name": "right adrenal gland", "coarse_id": 11, "coarse_name": "Right adrenal gland"},
+  {"ts_id": 12, "ts_name": "left adrenal gland", "coarse_id": 12, "coarse_name": "Left adrenal gland"},
+  {"ts_id": 13, "ts_name": "duodenum", "coarse_id": 13, "coarse_name": "Duodenum"},
+  {"ts_id": 14, "ts_name": "urinary bladder", "coarse_id": 14, "coarse_name": "Urinary bladder"},
+  {"ts_id": 15, "ts_name": "prostate or uterus", "coarse_id": 15, "coarse_name": "Prostate or uterus"}
+]

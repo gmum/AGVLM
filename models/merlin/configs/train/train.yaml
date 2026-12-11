@@ -1,0 +1,18 @@
+data:
+  cache_dir: "{preprocessed}"
+  augment: false
+  flip_prob: 0.0
+
+model:
+  merlin_size: [224, 224, 320]
+  text_encoder_name: yikuan8/Clinical-Longformer
+  max_txt_len: 1024
+  init_logit_scale: 1.0
+  split_reports: true
+  split_every_other_batch: true
+  ehr_loss_weight: 0.0
+
+training:
+  learning_rate: 1.0e-5
+  min_lr: 0.0
+  weight_decay: 0.01

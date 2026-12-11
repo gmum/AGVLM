@@ -1,0 +1,32 @@
+roots:
+  merlin: /data/medical
+  cancerverse: /data/medical
+
+sources:
+  - dataset: merlin
+    split: train
+    report_dir: Merlin_structured_reports/train
+    image_root: Merlin_converted_v2/train/images
+    image_name: "{sid}_resampled.nii.gz"
+    mask_root: Merlin_converted_v2/train/masks
+    mask_name: "{sid}_seg_resampled.nii.gz"
+    mask_tree: per_study
+    on_missing: exclude
+  - dataset: cancerverse
+    split: train
+    report_dir: CancerVerse_structured_reports/volume
+    image_root: CancerVerse_1.5mm_iso/images
+    image_name: "*_resampled.nii.gz"
+    mask_root: CancerVerse_1.5mm_iso/masks
+    mask_name: "{sid}_ct_seg_resampled.nii.gz"
+    mask_tree: flat
+    on_missing: exclude
+  - dataset: merlin
+    split: val
+    report_dir: Merlin_structured_reports/val
+    image_root: Merlin_converted_v2/val/images
+    image_name: "{sid}_resampled.nii.gz"
+    mask_root: Merlin_converted_v2/val/masks
+    mask_name: "{sid}_seg_resampled.nii.gz"
+    mask_tree: per_study
+    on_missing: exclude

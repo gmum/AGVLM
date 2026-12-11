@@ -1,0 +1,29 @@
+{
+  "organ_map": "fullbody",
+  "axis": 2,
+  "axis_name": "SI",
+  "direction": "ascending",
+  "note": "Provisional feet-to-head order for the 19-organ fullbody set. Replace with the data-derived order from experiments/anatomic_order/derive_organ_order.py before the training run if the sampled centroids differ.",
+  "order": [11, 10, 8, 9, 2, 3, 6, 7, 5, 1, 4, 13, 19, 12, 18, 17, 14, 15, 16],
+  "names": [
+    "Prostate",
+    "Urinary bladder",
+    "Small bowel",
+    "Colon",
+    "Kidney",
+    "Gall bladder",
+    "Pancreas",
+    "Adrenal gland",
+    "Stomach",
+    "Spleen",
+    "Liver",
+    "Portal vein and splenic vein",
+    "Lumbar vertebrae",
+    "Aorta",
+    "Thoracic vertebrae",
+    "Rib",
+    "Heart",
+    "Lung",
+    "Esophagus"
+  ]
+}

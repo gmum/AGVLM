@@ -1,0 +1,182 @@
+"""Shared adapter for a trained ct-clip checkpoint."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import replace
+from pathlib import Path
+from typing import Any, Sequence
+
+import torch
+
+from eval.harness.checkpoint import load_weights, resolve_adapter_checkpoint
+from eval.contracts.dataset import StudySample
+from eval.contracts.model import (
+    CAP_SCAN,
+    CAP_TEXT,
+    CAP_TOKENS,
+    EncoderVLM,
+    PreprocessedBatch,
+    ScanFeatures,
+    TokenFeatures,
+)
+from eval.harness.preprocess import (
+    build_preprocessor,
+    plain_image,
+    raw_label_seg,
+)
+from eval.models.decoder.finetune import DecoderFinetuneMixin
+from eval.models.label_space import LabelSpaceMixin
+from eval.prompts import abnormality as abn_prompts
+
+logger = logging.getLogger(__name__)
+
+CHECKPOINT_ENV = "CT_CLIP_CHECKPOINT"
+
+Size3 = tuple[int, int, int]
+
+
+class CtClipCheckpointAdapter(DecoderFinetuneMixin, LabelSpaceMixin, EncoderVLM):
+    """Black-box adapter around one trained ``ct_clip_experiment.CtClipVLM``."""
+
+    name: str = "ct_clip"
+    config: Path | str = ""
+    run: str = ""
+    capabilities = frozenset({CAP_SCAN, CAP_TEXT, CAP_TOKENS})
+
+    def __init__(
+        self,
+        *,
+        config: str | Path | None = None,
+        run: str | None = None,
+        checkpoint: Path | str | None = None,
+        checkpoint_dir: Path | str | None = None,
+        ckpt: str | None = None,
+        device: str = "cuda",
+    ) -> None:
+        from ct_clip_experiment.config import load_run_config
+        from ct_clip_experiment.vlm import build_vlm
+
+        self.device = torch.device(device)
+        self.checkpoint, self.ckpt_tag = self._resolve_checkpoint(
+            run if run is not None else self.run,
+            checkpoint,
+            ckpt=ckpt,
+            checkpoint_dir=checkpoint_dir,
+        )
+
+        run_cfg = load_run_config(str(config or self.config), [])
+        run_cfg = replace(
+            run_cfg,
+            training=replace(run_cfg.training, gradient_checkpointing=False),
+        )
+        self.run_config = run_cfg
+
+        self.model = build_vlm(run_cfg.model, run_cfg.training)
+        self._load_weights(self.checkpoint)
+        self.model.to(self.device)
+        self.model.eval()
+        self.model.requires_grad_(False)
+
+        self.img_size = _size3(run_cfg.model.img_size)
+        self.logit_scale = float(self.model.clip.temperature.exp())
+        self._transform = build_preprocessor(run_cfg)
+        self._text_cache: dict[tuple[str, ...], torch.Tensor] = {}
+
+        logger.info(
+            "%s: ckpt=%s img=%s grid=%s logit_scale=%.3f",
+            self.name,
+            self.checkpoint,
+            self.img_size,
+            tuple(run_cfg.model.visual_grid),
+            self.logit_scale,
+        )
+
+    @staticmethod
+    def _resolve_checkpoint(
+        run: str | None,
+        override: Path | str | None,
+        *,
+        ckpt: str | None = None,
+        checkpoint_dir: Path | str | None = None,
+    ) -> tuple[Path, str]:
+        from ct_clip_experiment.config.paths import OUTPUTS
+
+        return resolve_adapter_checkpoint(
+            run,
+            outputs=OUTPUTS,
+            env_name=CHECKPOINT_ENV,
+            override=override,
+            ckpt=ckpt,
+            checkpoint_dir=checkpoint_dir,
+        )
+
+    def _load_weights(self, checkpoint: Path) -> None:
+        load_weights(self.model, checkpoint, name=self.name)
+
+    def preprocess(self, sample: StudySample) -> PreprocessedBatch:
+        if sample.mask_path is None:
+            raise ValueError(
+                f"{self.name} needs a mask: the crop is taken from its foreground"
+            )
+        data = self._preprocessor_for(sample)(sample.ct_path, sample.mask_path)
+        image = plain_image(data)
+        if image.ndim != 4:
+            raise ValueError(f"expected image (1,D,H,W), got {tuple(image.shape)}")
+        seg = raw_label_seg(data) if sample.label_space else None
+        if seg is not None:
+            from ct_clip_experiment.prepare import pad_or_center_crop_dhw
+
+            image = pad_or_center_crop_dhw(image, self.img_size)
+            seg = pad_or_center_crop_dhw(
+                seg.unsqueeze(0).float(), self.img_size, value=0.0
+            ).to(torch.int16)[0]
+        return PreprocessedBatch(
+            study_id=sample.study_id, image=image.float(), seg=seg
+        )
+
+    @torch.inference_mode()
+    def encode_vision(self, batch: dict[str, Any]) -> ScanFeatures:
+        return ScanFeatures(embeds=self.model.encode_image(batch))
+
+    @torch.inference_mode()
+    def encode_tokens(self, batch: dict[str, Any]) -> TokenFeatures:
+        """Spatial CT-ViT tokens on the contract FOV."""
+        from eval.models.ct_clip.decoder_features import ct_clip_decoder_features
+
+        return ct_clip_decoder_features(self, batch).tokens
+
+    def encode_decoder_features(self, batch: dict[str, Any]):
+        """Patch-embed stem + ViT tokens with gradients for decoder evaluation."""
+        from eval.models.ct_clip.decoder_features import ct_clip_decoder_features
+
+        return ct_clip_decoder_features(self, batch)
+
+    def render_prompt(self, organ: str, prompt: str) -> str:
+        """The prompt as the report sentence the tower was trained on."""
+        sentence = abn_prompts.organ_sentence(
+            organ, abn_prompts.finding_of(organ, prompt)
+        )
+        return sentence
+
+    @torch.inference_mode()
+    def encode_text(self, prompts: Sequence[str]) -> torch.Tensor:
+        key = tuple(prompts)
+        cached = self._text_cache.get(key)
+        if cached is not None:
+            return cached
+        feat = self.model.encode_text(list(prompts))
+        self._text_cache[key] = feat
+        return feat
+
+    def vision_modules(self) -> tuple[torch.nn.Module, ...]:
+        """CT-ViT and its latent projection; not CXR-BERT."""
+        return (
+            self.model.clip.visual_transformer,
+            self.model.clip.to_visual_latent,
+        )
+
+
+def _size3(values: Sequence[int]) -> Size3:
+    d, h, w = (int(v) for v in values)
+    return (d, h, w)

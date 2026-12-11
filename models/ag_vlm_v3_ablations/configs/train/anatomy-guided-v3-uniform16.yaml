@@ -1,0 +1,9 @@
+extends: "{repo_root}/models/ag_vlm_v3/configs/train/anatomy-guided-v3.yaml"
+
+model:
+  partition:
+    uniform_edge: 16
+
+training:
+  batch_size: 10
+  accumulate_grad_batches: 1

@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ag-vlm-v3"
+version = "0.1.0"
+description = "Anatomy-guided CT-report pretraining"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "agvlm-shared",
+  "causal-conv1d",
+  "einops>=0.8.0",
+  "lmdb>=1.5.0",
+  "mamba-ssm",
+  "matplotlib>=3.9.0",
+  "monai>=1.3.2",
+  "nibabel>=5.2.0",
+  "numpy>=1.26.0",
+  "pytorch-lightning>=2.0.0",
+  "PyYAML>=6.0",
+  "scikit-learn>=1.3.0",
+  "scipy>=1.14.0",
+  "torch==2.6.0",
+  "transformers==4.44.2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0"]
+lint = ["ruff>=0.6"]
+
+[project.scripts]
+ag-vlm-v3-train = "ag_vlm_v3.train:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.uv.sources]
+agvlm-shared = { path = "../..", editable = true }
+causal-conv1d = { git = "https://github.com/Dao-AILab/causal-conv1d.git", tag = "v1.5.0.post8" }
+mamba-ssm = { git = "https://github.com/state-spaces/mamba.git", tag = "v2.2.4" }
+torch = { index = "pytorch-cu124" }
+
+[tool.uv.extra-build-dependencies]
+causal-conv1d = ["torch"]
+mamba-ssm = ["torch"]
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "SIM", "RET", "PIE", "RUF"]
+ignore = ["ARG001", "ARG002", "B008", "E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ag_vlm_v3", "anatomy_guided", "shared"]

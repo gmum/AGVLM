@@ -1,0 +1,19 @@
+data:
+  cache_dir: "{preprocessed}"
+
+model:
+  encoder_depth: 12
+  encoder_embed_dim: 768
+  encoder_mlp_dim: 3072
+  encoder_heads: 12
+  encoder_dropout: 0.1
+  qkv_bias: true
+  embed_dim: 256
+  max_txt_len: 384
+  text_encoder_name: microsoft/BiomedVLP-CXR-BERT-specialized
+  mae_checkpoint: "{assets}/mae_pretrain_vit_base.pth"
+
+training:
+  learning_rate: 1.0e-5
+  min_lr: 0.0
+  weight_decay: 0.01
